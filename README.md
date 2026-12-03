@@ -61,6 +61,23 @@ dotnet pack src/DntOutdated -c Release -o artifacts/pkg
 
 Push the RID packages before the pointer package.
 
+## Release
+
+Push a tag such as `v0.1.1`. The `Release` workflow then does these steps:
+
+1. It runs the tests and builds all packages with the version from the tag.
+2. It makes a build provenance attestation for each package.
+3. It publishes to nuget.org with [Trusted Publishing](https://learn.microsoft.com/nuget/nuget-org/trusted-publishing). The repo has no long-lived API key.
+4. It makes a GitHub release with the packages.
+
+To verify a package from a GitHub release:
+
+```sh
+gh attestation verify dnt-outdated.0.1.1.nupkg -R jmbryan4/dnt-outdated
+```
+
+nuget.org adds a repository signature to each package, so a package from nuget.org has a different hash.
+
 ## License
 
 MIT

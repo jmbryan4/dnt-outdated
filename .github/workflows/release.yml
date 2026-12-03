@@ -1,0 +1,66 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    uses: ./.github/workflows/ci.yml
+    with:
+      version: ${{ github.ref_name }}
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: release
+    permissions:
+      id-token: write
+      attestations: write
+      artifact-metadata: write
+    steps:
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          pattern: nupkg-*
+          path: pkg
+          merge-multiple: true
+      - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: pkg/*.nupkg
+      - uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1.2.0
+        id: login
+        with:
+          user: ${{ secrets.NUGET_USER }}
+      - name: Push the RID packages, then the pointer package
+        env:
+          NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
+          VERSION: ${{ github.ref_name }}
+        run: |
+          source=https://api.nuget.org/v3/index.json
+          pointer="pkg/dnt-outdated.${VERSION#v}.nupkg"
+          test -f "$pointer"
+          for package in pkg/*.nupkg; do
+            if [ "$package" != "$pointer" ]; then
+              dotnet nuget push "$package" --api-key "$NUGET_API_KEY" --source "$source" --skip-duplicate
+            fi
+          done
+          dotnet nuget push "$pointer" --api-key "$NUGET_API_KEY" --source "$source" --skip-duplicate
+
+  github-release:
+    needs: publish
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          pattern: nupkg-*
+          path: pkg
+          merge-multiple: true
+      - name: Create the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" pkg/*.nupkg --repo "$GITHUB_REPOSITORY" --generate-notes --verify-tag

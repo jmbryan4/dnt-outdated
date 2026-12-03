@@ -4,6 +4,12 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_call:
+    inputs:
+      version:
+        description: Package version or v-prefixed tag. Empty uses the version in the project file.
+        type: string
+        default: ""
 
 permissions:
   contents: read
@@ -16,8 +22,10 @@ jobs:
         os: [ubuntu-latest, macos-latest, windows-latest]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-dotnet@v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           global-json-file: global.json
       - run: dotnet test -c Release
@@ -25,41 +33,80 @@ jobs:
   mutation:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-dotnet@v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           global-json-file: global.json
       - run: dotnet tool restore
-      - run: dotnet stryker
+      - name: Mutation test
+        env:
+          STRYKER_DASHBOARD_API_KEY: ${{ secrets.STRYKER_DASHBOARD_API_KEY }}
+        run: |
+          if [ -n "$STRYKER_DASHBOARD_API_KEY" ] && [ "$GITHUB_REF" = refs/heads/main ]; then
+            dotnet stryker --reporter Dashboard --reporter Progress --reporter ClearText --version main
+          else
+            dotnet stryker
+          fi
 
   aot:
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { os: ubuntu-latest, rid: linux-x64, smoke: true }
-          - { os: ubuntu-24.04-arm, rid: linux-arm64, smoke: true }
-          - { os: macos-latest, rid: osx-arm64, smoke: true }
-          - { os: windows-latest, rid: win-x64, smoke: true }
-          - { os: windows-11-arm, rid: win-arm64, smoke: true }
+          - { os: ubuntu-latest, rid: linux-x64 }
+          - { os: ubuntu-24.04-arm, rid: linux-arm64 }
+          - { os: macos-latest, rid: osx-arm64 }
+          - { os: windows-latest, rid: win-x64 }
+          - { os: windows-11-arm, rid: win-arm64 }
     runs-on: ${{ matrix.os }}
+    env:
+      RID: ${{ matrix.rid }}
+      VERSION: ${{ inputs.version }}
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-dotnet@v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           global-json-file: global.json
-      - run: dotnet pack src/DntOutdated -c Release -r ${{ matrix.rid }} -o artifacts/pkg
-      - name: Smoke test the native binary
-        if: ${{ matrix.smoke }}
+      - name: Pack the RID package
         shell: bash
         run: |
-          dotnet publish src/DntOutdated -c Release -r ${{ matrix.rid }} -o artifacts/publish
+          version="${VERSION#v}"
+          dotnet pack src/DntOutdated -c Release -r "$RID" -o artifacts/pkg ${version:+-p:Version=$version}
+      - name: Smoke test the native binary
+        shell: bash
+        run: |
+          dotnet publish src/DntOutdated -c Release -r "$RID" -o artifacts/publish
           home="$RUNNER_TEMP/home"
           mkdir -p "$home/.dotnet/tools/.store/dotnet-ef/1.0.0"
           out=$(DOTNET_CLI_HOME="$home" artifacts/publish/dnt-outdated)
           echo "$out"
           grep -Eq '^dotnet-ef +1\.0\.0 +[0-9]' <<<"$out"
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: nupkg-${{ matrix.rid }}
+          path: artifacts/pkg/*.nupkg
+
+  pointer:
+    runs-on: ubuntu-latest
+    env:
+      VERSION: ${{ inputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+      - name: Pack the any package and the pointer package
+        run: |
+          version="${VERSION#v}"
+          dotnet pack src/DntOutdated -c Release -r any -p:PublishAot=false -o artifacts/pkg ${version:+-p:Version=$version}
+          dotnet pack src/DntOutdated -c Release -o artifacts/pkg ${version:+-p:Version=$version}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: nupkg-pointer
           path: artifacts/pkg/*.nupkg
