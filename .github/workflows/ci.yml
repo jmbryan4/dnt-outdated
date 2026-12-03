@@ -40,7 +40,6 @@ jobs:
           - { os: ubuntu-latest, rid: linux-x64, smoke: true }
           - { os: ubuntu-24.04-arm, rid: linux-arm64, smoke: true }
           - { os: macos-latest, rid: osx-arm64, smoke: true }
-          - { os: macos-latest, rid: osx-x64, smoke: false }
           - { os: windows-latest, rid: win-x64, smoke: true }
           - { os: windows-11-arm, rid: win-arm64, smoke: true }
     runs-on: ${{ matrix.os }}
