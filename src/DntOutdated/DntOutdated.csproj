@@ -38,4 +38,8 @@
     <InternalsVisibleTo Include="DntOutdated.Tests" />
     <None Include="../../README.md" Pack="true" PackagePath="/" />
   </ItemGroup>
+
+  <ItemGroup Label="TLS 1.3 on macOS">
+    <RuntimeHostConfigurationOption Include="System.Net.Security.UseNetworkFramework" Value="true" />
+  </ItemGroup>
 </Project>
