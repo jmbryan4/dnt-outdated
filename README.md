@@ -1,5 +1,7 @@
 # dnt-outdated
 
+[![Mutation testing badge](https://img.shields.io/endpoint?style=flat&url=https%3A%2F%2Fbadge-api.stryker-mutator.io%2Fgithub.com%2Fjmbryan4%2Fdnt-outdated%2Fmain)](https://dashboard.stryker-mutator.io/reports/github.com/jmbryan4/dnt-outdated/main)
+
 `dnt-outdated` shows the .NET global tools that have a newer version on nuget.org.
 
 It is a Native AOT binary with no NuGet dependencies. It reads the tool store directly and sends all version queries at the same time, so a check takes about as long as one network round trip.
