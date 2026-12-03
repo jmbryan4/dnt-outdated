@@ -1,0 +1,10 @@
+{
+  "stryker-config": {
+    "solution": "dnt-outdated.slnx",
+    "test-runner": "mtp",
+    "reporters": ["progress", "cleartext", "html", "json"],
+    "thresholds": { "high": 98, "low": 95, "break": 95 },
+    "mutate": ["!**/Program.cs"],
+    "ignore-methods": ["*.ConfigureAwait"]
+  }
+}

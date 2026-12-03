@@ -1,0 +1,66 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+      - run: dotnet test -c Release
+
+  mutation:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+      - run: dotnet tool restore
+      - run: dotnet stryker
+
+  aot:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, rid: linux-x64, smoke: true }
+          - { os: ubuntu-24.04-arm, rid: linux-arm64, smoke: true }
+          - { os: macos-latest, rid: osx-arm64, smoke: true }
+          - { os: macos-latest, rid: osx-x64, smoke: false }
+          - { os: windows-latest, rid: win-x64, smoke: true }
+          - { os: windows-11-arm, rid: win-arm64, smoke: true }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+      - run: dotnet pack src/DntOutdated -c Release -r ${{ matrix.rid }} -o artifacts/pkg
+      - name: Smoke test the native binary
+        if: ${{ matrix.smoke }}
+        shell: bash
+        run: |
+          dotnet publish src/DntOutdated -c Release -r ${{ matrix.rid }} -o artifacts/publish
+          home="$RUNNER_TEMP/home"
+          mkdir -p "$home/.dotnet/tools/.store/dotnet-ef/1.0.0"
+          out=$(DOTNET_CLI_HOME="$home" artifacts/publish/dnt-outdated)
+          echo "$out"
+          grep -Eq '^dotnet-ef +1\.0\.0 +[0-9]' <<<"$out"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: nupkg-${{ matrix.rid }}
+          path: artifacts/pkg/*.nupkg

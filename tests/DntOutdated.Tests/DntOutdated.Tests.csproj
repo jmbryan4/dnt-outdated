@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <RootNamespace>DntOutdated.Tests</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="CsCheck" Version="5.0.2" />
+    <PackageReference Include="NuGet.Versioning" Version="8.0.0" />
+    <PackageReference Include="xunit.v3" Version="4.0.3" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../src/DntOutdated/DntOutdated.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="CsCheck" />
+    <Using Include="Xunit" />
+  </ItemGroup>
+</Project>
