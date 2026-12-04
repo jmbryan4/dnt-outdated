@@ -2,14 +2,12 @@
 
 [![Mutation testing badge](https://img.shields.io/endpoint?style=flat&url=https%3A%2F%2Fbadge-api.stryker-mutator.io%2Fgithub.com%2Fjmbryan4%2Fdnt-outdated%2Fmain)](https://dashboard.stryker-mutator.io/reports/github.com/jmbryan4/dnt-outdated/main)
 
-`dnt-outdated` shows the .NET global tools that have a newer version on nuget.org.
+`dnt-outdated` shows installed .NET global tools that have a newer version on nuget.org.
 
 ```console
 $ dnt-outdated
 Package Id       Installed  Latest
-codealta         4.4.1      4.5.4
-corvus.json.cli  5.8.12     5.8.13
-powershell       7.6.10     7.7.0
+example.tool     4.4.1      4.5.4
 ```
 
 ## Why use it
