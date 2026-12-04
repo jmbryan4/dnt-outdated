@@ -59,10 +59,11 @@ The report goes to stdout as UTF-8 text with `\n` line ends. Errors go to stderr
 | All tools are current | `All N global tools are up to date.` | 0 |
 | The tool store is empty | `No global tools are installed.` | 0 |
 | The tool store does not exist | Nothing. stderr shows `No global tool store at <path>` | 1 |
+| An unexpected error occurs, for example no read permission on the tool store | Nothing. stderr shows the error | Not 0 or 1 |
 
 The table has these properties:
 
-- The first line is always `Package Id  Installed  Latest`.
+- The first line is the header `Package Id`, `Installed`, `Latest`.
 - Each subsequent line has three fields with two or more spaces between them. A field contains no spaces.
 - The lines are in ordinal order by package id. Package ids are in lowercase.
 - `Latest` is `?` when the tool could not get the version from nuget.org. The cause can be a private feed, a network error, or a timeout of 15 seconds.
