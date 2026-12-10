@@ -7,7 +7,7 @@
 
   <ItemGroup>
     <PackageReference Include="CsCheck" Version="5.0.2" />
-    <PackageReference Include="NuGet.Versioning" Version="8.0.0" />
+    <PackageReference Include="NuGet.Versioning" Version="8.0.1" />
     <PackageReference Include="xunit.v3" Version="4.0.4" />
   </ItemGroup>
 
