@@ -4,7 +4,7 @@
 
 `dnt-outdated` shows installed .NET global tools that have a newer version on nuget.org.
 
-<!-- VIDEO: delete this line, then drag dnt-outdated-demo-10s.mp4 here in the GitHub web editor. -->
+https://github.com/user-attachments/assets/4c88abf9-becc-4f7a-a016-831e3e5b02e5
 
 ```console
 $ dnt-outdated
