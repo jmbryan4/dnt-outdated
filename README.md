@@ -4,6 +4,8 @@
 
 `dnt-outdated` shows installed .NET global tools that have a newer version on nuget.org.
 
+https://github.com/user-attachments/assets/4c88abf9-becc-4f7a-a016-831e3e5b02e5
+
 ```console
 $ dnt-outdated
 Package Id       Installed  Latest
@@ -12,7 +14,7 @@ example.tool     4.4.1      4.5.4
 
 ## Why use it
 
-- **It is fast.** A check of 31 tools takes about 0.25 s. The process starts in about 15 ms.
+- **It is fast.** A check of 31 tools takes about 0.3 s. The process starts in about 15 ms.
 - **It is small.** The tool is one Native AOT binary of about 5 MB. It uses less than 20 MB of memory.
 - **It has no dependencies.** The tool uses no NuGet packages and does not start the `dotnet` CLI.
 - **It only reads.** The tool reads the tool store and sends GET requests to nuget.org. It does not change, install, or update a tool.
@@ -24,11 +26,17 @@ The numbers are from an Apple M3 Pro with a 20 ms round trip to nuget.org. Almos
 
 ## Install
 
+The package is not on nuget.org yet. Build it from source and install it:
+
 ```sh
-dotnet tool install -g dnt-outdated
+git clone https://github.com/jmbryan4/dnt-outdated.git
+cd dnt-outdated
+dotnet pack src/DntOutdated -c Release --use-current-runtime -o artifacts/pkg
+dotnet pack src/DntOutdated -c Release -o artifacts/pkg
+dotnet tool install -g dnt-outdated --source ./artifacts/pkg --source https://api.nuget.org/v3/index.json
 ```
 
-You must have the .NET 10 SDK or later.
+You must have the .NET 10 SDK or later and the [Native AOT prerequisites](https://learn.microsoft.com/dotnet/core/deploying/native-aot/#prerequisites) for your OS.
 
 | Platform | Package |
 |---|---|
